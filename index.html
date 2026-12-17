@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP Geolocation Monolith — 3D Orbital Earth</title>
+  <meta
+    name="description"
+    content="Real-time 3D IP address standing physically atop its Earth coordinates, powered by Three.js."
+  />
+  <meta name="theme-color" content="#03060e" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23071226' stroke='%2338bdf8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23fbbf24'/%3E%3C/svg%3E"
+  />
+
+  <!-- Preload core ES modules & world topology in parallel for <3s cold render -->
+  <link rel="modulepreload" href="./vendor/three.module.js" />
+  <link rel="modulepreload" href="./vendor/three.core.js" />
+  <link rel="modulepreload" href="./vendor/OrbitControls.js" />
+  <link rel="modulepreload" href="./src/app.js" />
+  <link rel="modulepreload" href="./src/earth.js" />
+  <link rel="modulepreload" href="./src/geo.js" />
+  <link rel="modulepreload" href="./src/geoip.js" />
+  <link rel="modulepreload" href="./src/ipMonolith.js" />
+  <link rel="modulepreload" href="./src/glyph3d.js" />
+  <link rel="preload" href="./vendor/world-110m.json" as="fetch" crossorigin="anonymous" />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="boot-bar" aria-hidden="true"></div>
+  <canvas id="scene" aria-label="Interactive 3D Earth with standing 3D IP address"></canvas>
+
+  <main class="hud">
+    <header class="hud-top">
+      <section class="panel mission-badge" aria-live="polite">
+        <div class="status-row">
+          <span id="status-dot" class="status-dot" data-state="loading"></span>
+          <span id="status-text">ACQUIRING SIGNAL…</span>
+        </div>
+        <h1 class="mission-title">IP Geolocation Monolith</h1>
+        <div id="coords-readout" class="coords-line">--.----° N · ---.----° E</div>
+      </section>
+
+      <div class="panel perf-pill">
+        <span class="hint-desktop">DRAG TO ORBIT · SCROLL ZOOM</span>
+        <strong id="perf-badge">BOOTING…</strong>
+      </div>
+    </header>
+
+    <footer class="hud-bottom">
+      <section class="panel telemetry-card" aria-label="Resolved IP telemetry">
+        <div class="ip-row">
+          <div id="ip-display" class="ip-value">LOCATING…</div>
+          <button id="copy-ip-btn" class="copy-btn" type="button" title="Copy IP address">
+            COPY
+          </button>
+        </div>
+        <div class="meta-grid">
+          <span class="meta-label">Location</span>
+          <span id="location-display" class="meta-val">Triangulating coordinates…</span>
+          <span class="meta-label">Network</span>
+          <span id="isp-display" class="meta-val">—</span>
+          <span class="meta-label">Timezone</span>
+          <span id="tz-display" class="meta-val">—</span>
+          <span class="meta-label">Source</span>
+          <span id="source-display" class="meta-val">Multi-GeoIP Race</span>
+        </div>
+      </section>
+
+      <div class="controls-stack">
+        <section
+          id="teleport-panel"
+          class="panel teleport-panel"
+          aria-label="Inspect any IP address or global preset"
+        >
+          <form id="ip-form" class="teleport-form" novalidate>
+            <input
+              id="ip-input"
+              class="ip-input"
+              type="text"
+              placeholder="Trace IPv4 / IPv6 (e.g. 8.8.8.8)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="submit-btn" type="submit">Locate</button>
+          </form>
+          <div id="ip-error" class="ip-error" role="alert"></div>
+          <div class="presets-header">
+            <span>Global Beacons</span>
+            <button id="btn-my-ip" class="chip" type="button">My IP</button>
+          </div>
+          <div id="preset-chips" class="preset-chips"></div>
+        </section>
+
+        <nav class="panel control-dock" aria-label="Camera and display controls">
+          <button id="btn-recenter" class="dock-btn" type="button" title="Re-center camera (R)">
+            Re-center
+          </button>
+          <button id="btn-view-mode" class="dock-btn" type="button" title="Toggle close-up view (C)">
+            Close-Up
+          </button>
+          <button id="btn-day-night" class="dock-btn" type="button" title="Toggle real-time solar terminator">
+            Day / Night
+          </button>
+          <button id="btn-spin" class="dock-btn" type="button" title="Toggle orbital rotation (Space)">
+            Spin
+          </button>
+          <button
+            id="btn-teleport"
+            class="dock-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="teleport-panel"
+          >
+            Trace IP
+          </button>
+        </nav>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
